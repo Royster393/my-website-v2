@@ -1,0 +1,199 @@
+/* =========================================
+   animations.css — all motion lives here
+   Everything autonomous is gated by html[data-motion="full"].
+   "reduced" (system setting, or the footer toggle) keeps the static look.
+   ========================================= */
+
+/* ---------- Keyframes ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes wordUp {
+  from { transform: translateY(110%); }
+  to   { transform: none; }
+}
+
+@keyframes gradShift {
+  0%   { background-position: 0% 0; }
+  100% { background-position: 100% 0; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+@keyframes navIn {
+  from { transform: translateY(-100%); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+@keyframes drift1 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(90px, 70px, 0) scale(1.12); }
+}
+
+@keyframes drift2 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-110px, 60px, 0) scale(0.92); }
+}
+
+@keyframes drift3 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(70px, -90px, 0) scale(1.1); }
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes morph {
+  0%, 100% { border-radius: 38% 62% 50% 50% / 42% 38% 62% 58%; }
+  33%      { border-radius: 52% 48% 40% 60% / 50% 44% 56% 50%; }
+  66%      { border-radius: 44% 56% 58% 42% / 38% 52% 48% 62%; }
+}
+
+@keyframes cue {
+  0%   { transform: translateY(0);    opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: translateY(40px); opacity: 0; }
+}
+
+@keyframes pillIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Page load: nav + hero choreography ---------- */
+[data-motion="full"] #navbar {
+  animation: navIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-motion="full"] .rise {
+  opacity: 0;
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s) forwards;
+}
+
+[data-motion="full"] .word {
+  transform: translateY(110%);
+  animation: wordUp 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) forwards;
+}
+
+/* "Roy": the brand gradient slowly flows through the letters */
+[data-motion="full"] .word--accent {
+  animation:
+    wordUp 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) forwards,
+    gradShift 7s ease-in-out 1.8s infinite alternate;
+}
+
+[data-motion="full"] .scroll-cue::after {
+  animation: cue 2.2s ease-in-out 2s infinite;
+}
+
+/* ---------- Ambient background ---------- */
+[data-motion="full"] .orb-1 { animation: drift1 26s ease-in-out infinite alternate; }
+[data-motion="full"] .orb-2 { animation: drift2 32s ease-in-out infinite alternate; }
+[data-motion="full"] .orb-3 { animation: drift3 38s ease-in-out infinite alternate; }
+
+/* Mouse parallax: JS sets --px / --py (-1 … 1). Uses the separate `translate`
+   property so it composes with the drifting transform above. */
+[data-motion="full"] .orb-1 { translate: calc(var(--px, 0) * -26px) calc(var(--py, 0) * -20px); }
+[data-motion="full"] .orb-2 { translate: calc(var(--px, 0) *  34px) calc(var(--py, 0) *  24px); }
+[data-motion="full"] .orb-3 { translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) *  30px); }
+
+/* ---------- Little ambient details ---------- */
+[data-motion="full"] .dot {
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+[data-motion="full"] .term-cursor,
+[data-motion="full"] .terminal-footer::after {
+  animation: blink 1.1s step-end infinite;
+}
+
+[data-motion="full"] .marquee-inner {
+  animation: marquee 44s linear infinite;
+}
+
+[data-motion="full"] .marquee:hover .marquee-inner {
+  animation-play-state: paused;
+}
+
+/* ---------- About photo: soft organic morph ---------- */
+[data-motion="full"] .about-photo-wrapper,
+[data-motion="full"] .photo-ring {
+  animation: morph 14s ease-in-out infinite;
+}
+
+[data-motion="full"] .photo-ring {
+  animation-delay: -6s;
+}
+
+/* ---------- Scroll reveal (classes added by js/animations.js) ---------- */
+[data-motion="full"] .reveal {
+  opacity: 0;
+  transform: translateY(26px);
+}
+
+[data-motion="full"] .reveal.visible {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Section label: the little line draws itself */
+.section-label::before {
+  content: '';
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  margin-right: 0.7rem;
+  vertical-align: middle;
+  background: var(--gradient);
+}
+
+[data-motion="full"] .section-label::before {
+  width: 0;
+  transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s;
+}
+
+[data-motion="full"] .is-inview .section-label::before {
+  width: 28px;
+}
+
+/* Skill pills pop in one after another once their row is seen */
+[data-motion="full"] .skill-card:not(.is-seen) .skill-pill {
+  opacity: 0;
+}
+
+[data-motion="full"] .skill-card.is-seen .skill-pill {
+  animation: pillIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+/* Project cards re-enter when the filter changes (delay set in js/projects.js) */
+[data-motion="full"] .card.is-in {
+  animation: cardIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* ---------- Theme switch: circular reveal (View Transitions API) ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }

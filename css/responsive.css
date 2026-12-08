@@ -1,108 +1,71 @@
 /* =========================================
-   responsive.css — mobile & tablet breakpoints
+   responsive.css — tablet & mobile layout
+   (nav collapse lives in nav.css)
    ========================================= */
 
-/* ---- Tablet (≤ 900px) ---- */
-@media (max-width: 900px) {
+/* ---- Tablet (≤ 960px): project grid goes to 2 columns ---- */
+@media (max-width: 960px) {
   .cards-grid {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  }
-
-  .about-wrap {
-    grid-template-columns: 1fr;
-  }
-
-  .about-img-area {
-    margin-bottom: var(--space-md);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* ---- Mobile (≤ 768px) ---- */
-@media (max-width: 768px) {
+/* ---- Tablet (≤ 900px) ---- */
+@media (max-width: 900px) {
+  .about-wrap,
+  .contact-wrap {
+    grid-template-columns: 1fr;
+    gap: var(--space-2xl);
+  }
 
-  /* Nav — show hamburger, hide links by default */
-  .nav-toggle {
-    display: flex;
+  .about-photo-wrapper {
+    max-width: 240px;
+  }
+}
+
+/* ---- Mobile (≤ 640px) ---- */
+@media (max-width: 640px) {
+  section {
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
+
+  #navbar {
+    padding: 0 var(--space-md);
   }
 
   .nav-links {
-    display: none;
-    position: absolute;
-    top: var(--nav-height);
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: var(--space-md) var(--space-xl);
-    background: rgba(13, 11, 20, 0.95);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--color-border);
-    border-radius: 0 0 20px 20px;
-    z-index: 99;
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
   }
 
-  .nav-links.open {
-    display: flex;
-  }
-
-  .nav-links a {
-    padding: 0.6rem var(--space-md);
-  }
-
-  /* Hero */
-  .stats-row {
-    gap: var(--space-md);
-  }
-
-  /* Portfolio */
   .cards-grid {
     grid-template-columns: 1fr;
   }
 
-  /* Blog */
-  .blog-card {
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto;
+  .card--wide {
+    grid-column: auto;
   }
 
-  .blog-read {
-    grid-column: 2;
+  .skill-card {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
   }
 
-  /* Contact */
   .field-group {
     grid-template-columns: 1fr;
   }
 
-  /* About */
-  .about-blob-frame,
-  .about-photo {
-    width: 200px;
-    height: 200px;
-  }
-}
-
-/* ---- Small mobile (≤ 480px) ---- */
-@media (max-width: 480px) {
-  section {
-    padding: var(--space-2xl) var(--space-md);
+  .terminal {
+    font-size: 12px;
+    padding: 1rem;
   }
 
-  .hero-pills {
-    gap: 0.5rem;
+  .fact-label {
+    flex-basis: 100%;
   }
 
-  .pill {
-    font-size: 11px;
-    padding: 4px 12px;
-  }
-
-  .contact-form {
-    padding: 1.5rem;
-  }
-
-  .ctf-banner {
-    flex-direction: column;
-    text-align: center;
+  footer {
+    padding: var(--space-lg) var(--space-md);
   }
 }

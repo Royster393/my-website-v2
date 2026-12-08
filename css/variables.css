@@ -1,34 +1,103 @@
 /* =========================================
-   variables.css — design tokens & CSS vars
+   variables.css — design tokens (dark + light)
+   Theme is set on <html data-theme="dark|light"> by js/theme.js
+   Palette: teal → blue → indigo
    ========================================= */
 
+/* ---- Dark (default) ---- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg:           #0a0e17;
+  --color-bg-2:         #0f1420;
+  --color-surface:      #0f1521;
+  --color-surface-2:    #162033;
+  --color-border:       #1f2a3d;
+  --color-border-hover: #33445f;
+
+  --color-ink:          #e8eef8;
+  --color-ink-2:        #b3c0d4;
+  --color-muted:        #7f8da3;
+
+  --color-accent:       #5eead4;
+  --color-accent-hover: #99f6e4;
+  --color-accent-soft:  rgba(94, 234, 212, 0.10);
+  --color-on-accent:    #042f2e;
+  --color-ok:           #4ade80;
+
+  /* Brand gradient: used for the name, progress bar, underlines */
+  --gradient: linear-gradient(90deg, #2dd4bf, #60a5fa, #818cf8);
+
+  --color-nav-bg:       rgba(10, 14, 23, 0.85);
+  --color-overlay:      rgba(3, 6, 12, 0.60);
+
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.40);
+  --shadow-pop:  0 24px 60px rgba(0, 0, 0, 0.60);
+
+  /* Ambient background */
+  --orb-1: #14b8a6;
+  --orb-2: #4f46e5;
+  --orb-3: #2563eb;
+  --orb-opacity: 0.22;
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --grid-hi:   rgba(94, 234, 212, 0.30);
+  --card-glow: rgba(45, 212, 191, 0.09);
+}
+
+/* ---- Light ---- */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg:           #f8fafc;
+  --color-bg-2:         #f1f5f9;
+  --color-surface:      #ffffff;
+  --color-surface-2:    #f1f5f9;
+  --color-border:       #e2e8f0;
+  --color-border-hover: #cbd5e1;
+
+  --color-ink:          #0f172a;
+  --color-ink-2:        #334155;
+  --color-muted:        #64748b;
+
+  --color-accent:       #0f766e;
+  --color-accent-hover: #115e59;
+  --color-accent-soft:  rgba(15, 118, 110, 0.08);
+  --color-on-accent:    #ffffff;
+  --color-ok:           #15803d;
+
+  --gradient: linear-gradient(90deg, #0d9488, #2563eb, #4f46e5);
+
+  --color-nav-bg:       rgba(248, 250, 252, 0.85);
+  --color-overlay:      rgba(15, 23, 42, 0.35);
+
+  --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --shadow-pop:  0 24px 60px rgba(15, 23, 42, 0.18);
+
+  /* Ambient background */
+  --orb-1: #5eead4;
+  --orb-2: #a5b4fc;
+  --orb-3: #93c5fd;
+  --orb-opacity: 0.40;
+  --grid-line: rgba(15, 23, 42, 0.05);
+  --grid-hi:   rgba(15, 118, 110, 0.26);
+  --card-glow: rgba(15, 118, 110, 0.06);
+}
+
+/* ---- Tokens shared by both themes ---- */
 :root {
-  /* --- Colours --- */
-  --color-bg:           #0d0b14;
-  --color-bg-2:         #13101f;
-  --color-surface:      rgba(255, 255, 255, 0.05);
-  --color-surface-2:    rgba(255, 255, 255, 0.08);
-  --color-border:       rgba(255, 255, 255, 0.10);
-  --color-border-hover: rgba(167, 139, 250, 0.30);
+  /* Filled buttons: deep enough for white text in both themes */
+  --gradient-btn: linear-gradient(135deg, #0f766e 0%, #2563eb 55%, #4f46e5 100%);
 
-  --color-ink:          #f0ecff;
-  --color-ink-2:        #b8aee0;
-  --color-muted:        #6e6490;
-
-  --color-accent:       #a78bfa;   /* purple */
-  --color-accent-dark:  #7c3aed;
-  --color-accent-2:     #f472b6;   /* pink   */
-  --color-accent-3:     #34d399;   /* green  */
-
-  /* blob colours */
-  --blob-1: #4c1d95;
-  --blob-2: #831843;
-  --blob-3: #064e3b;
-  --blob-4: #1e1b4b;
+  /* Legacy aliases (blog modals + older markup still reference these) */
+  --color-accent-2:    var(--color-accent);
+  --color-accent-3:    var(--color-ok);
+  --color-accent-dark: var(--color-accent-hover);
 
   /* --- Typography --- */
-  --font-display: 'Quicksand', sans-serif;
-  --font-body:    'Fredoka', sans-serif;
+  --font-display: 'Fredoka', system-ui, sans-serif;
+  --font-body:    'Quicksand', system-ui, sans-serif;
+  --font-mono:    ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
   /* --- Spacing scale --- */
   --space-xs:  0.25rem;
@@ -40,22 +109,17 @@
   --space-3xl: 4rem;
 
   /* --- Radii --- */
-  --radius-sm:   10px;
-  --radius-md:   16px;
-  --radius-lg:   20px;
-  --radius-xl:   28px;
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   20px;
   --radius-full: 999px;
-
-  /* --- Shadows --- */
-  --shadow-card:  0 20px 50px rgba(0, 0, 0, 0.50);
-  --shadow-btn:   0  8px 28px rgba(124, 58, 237, 0.40);
-  --shadow-btn-h: 0 14px 36px rgba(124, 58, 237, 0.55);
 
   /* --- Transitions --- */
   --transition-fast:   0.15s ease;
   --transition-normal: 0.25s ease;
 
   /* --- Layout --- */
-  --max-width: 1100px;
-  --nav-height: 62px;
+  --max-width:  1040px;
+  --nav-height: 64px;
 }

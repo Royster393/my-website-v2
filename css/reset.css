@@ -48,3 +48,16 @@ button {
   border: none;
   background: none;
 }
+
+/* Respect the hidden attribute even on elements with display set */
+[hidden] {
+  display: none !important;
+}
+
+/* Smooth-scroll off for visitors who ask for reduced motion
+   (the other animations are switched by html[data-motion] — see animations.css) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

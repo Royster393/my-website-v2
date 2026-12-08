@@ -1,70 +1,71 @@
 /* =========================================
-   footer.css — centered terminal-style footer
+   footer.css — quiet terminal-style footer
    ========================================= */
 
 footer {
-  position: relative;
-  z-index: 1;
-  background: rgba(0, 0, 0, 0.30);
-  padding: var(--space-xl) var(--space-xl);
-  border-top: 1px solid var(--color-border);
-  backdrop-filter: blur(10px);
-  
-  /* Centering logic for all aspect ratios */
   display: flex;
   justify-content: center;
-  align-items: center;
+  padding: var(--space-xl);
+  border-top: 1px solid var(--color-border);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: var(--max-width);
 }
 
 .terminal-footer {
-  /* This ensures the text stays left-aligned within the centered box */
-  text-align: left;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--color-ink-2);
-  
-  /* Optional: prevents the terminal from getting too wide on ultrawide monitors */
-  max-width: var(--max-width); 
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--color-muted);
 }
 
-/* User @ Hostname */
-.terminal-footer .user {
-  color: var(--color-accent); 
-  font-weight: 700;
-}
+.terminal-footer .user   { color: var(--color-accent); }
+.terminal-footer .dir    { color: var(--color-ink-2); }
+.terminal-footer .status { color: var(--color-ok); }
 
-/* Directory tilde */
-.terminal-footer .dir {
-  color: var(--color-accent-2);
-}
-
-/* Success status */
-.terminal-footer .status {
-  color: var(--color-accent-3);
-  font-weight: 800;
-}
-
-/* Blinking Cursor */
+/* Blinking cursor (blink itself is in animations.css) */
 .terminal-footer::after {
-  content: "_";
+  content: '_';
   display: inline-block;
   margin-left: 4px;
-  color: var(--color-accent-3);
-  animation: terminalCursor 1s step-end infinite;
+  color: var(--color-muted);
 }
 
-@keyframes terminalCursor {
-  from, to { opacity: 1; }
-  50% { opacity: 0; }
+/* Animations on/off */
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-muted);
+  transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
-/* Mobile adjustments */
-@media (max-width: 768px) {
-  footer {
-    padding: var(--space-lg) var(--space-md);
-  }
-  .terminal-footer {
-    font-size: 11px;
-  }
+.motion-toggle::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-muted);
+  transition: background var(--transition-fast);
+}
+
+.motion-toggle[aria-pressed="true"]::before {
+  background: var(--color-ok);
+}
+
+.motion-toggle:hover {
+  border-color: var(--color-border-hover);
+  color: var(--color-ink);
 }

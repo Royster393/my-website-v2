@@ -1,127 +1,144 @@
 /* =========================================
-   about.css — about / bio section
+   about.css — bio, quick facts, links
    ========================================= */
-
-#about {
-  background: rgba(0, 0, 0, 0.20);
-}
 
 .about-wrap {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: var(--space-2xl);
+  grid-template-columns: 280px 1fr;
+  gap: var(--space-3xl);
   align-items: start;
 }
 
-/* Left column — photo + quick facts */
-.about-img-area {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-/* Swap this for an <img> once you have a photo */
-.about-blob-frame {
-  width: 260px;
-  height: 260px;
-  background: linear-gradient(
-    135deg,
-    rgba(109, 40, 217, 0.40),
-    rgba(190, 24,  93, 0.30),
-    rgba(6,  78,  59, 0.30)
-  );
-  border: 1px solid rgba(167, 139, 250, 0.20);
-  border-radius: 60% 40% 55% 45% / 45% 55% 40% 60%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: 15px;
-  color: var(--color-accent);
-  text-align: center;
-  padding: var(--space-xl);
-  backdrop-filter: blur(10px);
-  animation: morphBlob 8s ease-in-out infinite;
-}
-
-/* Real photo once you add one */
-.about-photo {
-  width: 260px;
-  height: 260px;
-  object-fit: cover;
-  border-radius: 60% 40% 55% 45% / 45% 55% 40% 60%;
-  border: 2px solid rgba(167, 139, 250, 0.30);
-  animation: morphBlob 8s ease-in-out infinite;
-}
-
-@keyframes morphBlob {
-  0%   { border-radius: 60% 40% 55% 45% / 45% 55% 40% 60%; }
-  33%  { border-radius: 40% 60% 45% 55% / 55% 45% 60% 40%; }
-  66%  { border-radius: 55% 45% 60% 40% / 40% 60% 45% 55%; }
-  100% { border-radius: 60% 40% 55% 45% / 45% 55% 40% 60%; }
-}
-
-/* Quick-fact chips */
-.about-facts {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+/* ---- Photo: soft rounded frame with an offset ring ---- */
+.photo-frame {
+  position: relative;
   width: 100%;
+  max-width: 280px;
+  margin-bottom: calc(var(--space-lg) + 14px);
+}
+
+.photo-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-xl);
+  opacity: 0.55;
+  transform: translate(14px, 14px);
+  pointer-events: none;
+}
+
+.about-photo-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.about-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.photo-frame:hover .about-photo {
+  transform: scale(1.04);
+}
+
+/* ---- Fact rows (education, location, links…) ---- */
+.about-facts,
+.about-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.about-links {
+  margin-top: var(--space-md);
 }
 
 .about-fact {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 0.6rem var(--space-md);
-  font-size: 13px;
-  color: var(--color-ink-2);
-}
-
-/* Right column — text */
-.about-body {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--color-border);
   font-size: 14px;
   color: var(--color-ink-2);
-  line-height: 1.9;
-  margin-bottom: var(--space-md);
 }
 
-/* Hobby pills */
-.hobbies-bubbles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: var(--space-md);
+.about-fact:last-child {
+  border-bottom: 1px solid var(--color-border);
 }
 
-.hobby-pill {
-  background: rgba(244, 114, 182, 0.10);
-  border: 1px solid rgba(244, 114, 182, 0.20);
-  border-radius: var(--radius-full);
-  padding: 5px 14px;
-  font-size: 12px;
+.fact-label {
+  flex: 0 0 110px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.about-fact a {
+  color: var(--color-ink);
   font-weight: 700;
-  color: var(--color-accent-2);
+  border-bottom: 1px solid var(--color-border-hover);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
 }
 
-/* Artist / misc bubbles */
+.about-fact a:hover {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.badge {
+  padding: 1px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* ---- Bio text ---- */
+.about-body {
+  max-width: 62ch;
+  margin-bottom: var(--space-md);
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--color-ink-2);
+}
+
+.about-subhead {
+  display: block;
+  margin: var(--space-xl) 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* ---- Hobby + artist pills ---- */
+.hobbies-bubbles,
 .skills-bubbles {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: var(--space-md);
+  gap: 0.4rem;
 }
 
+.hobby-pill,
 .skill-bubble {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 3px 12px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
-  padding: 6px 16px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
   color: var(--color-ink-2);
 }

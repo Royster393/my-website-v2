@@ -1,155 +1,214 @@
 /* =========================================
-   hero.css — hero / landing section
+   hero.css — landing section + typing terminal
    ========================================= */
 
 .hero {
-  min-height: 90vh;
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  text-align: center;
-  padding: var(--space-3xl) var(--space-xl) var(--space-2xl);
-  gap: 0;
+  min-height: calc(100vh - var(--nav-height));
+  padding-top: var(--space-3xl);
+  padding-bottom: var(--space-3xl);
 }
 
-/* "Open to roles" badge */
-.hero-badge {
+.hero-inner {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+/* Status line */
+.hero-status {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(167, 139, 250, 0.12);
-  border: 1px solid rgba(167, 139, 250, 0.25);
-  border-radius: var(--radius-full);
-  padding: 6px 18px;
+  gap: 0.6rem;
+  margin-bottom: var(--space-lg);
+  font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 700;
-  color: var(--color-accent);
-  letter-spacing: 0.06em;
-  margin-bottom: 1.8rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
 }
 
-/* Big name */
+/* Name */
 .hero-title {
+  margin-bottom: var(--space-md);
   font-family: var(--font-display);
-  font-size: clamp(52px, 9vw, 108px);
-  line-height: 1.05;
+  font-size: clamp(46px, 8.5vw, 88px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
-  margin-bottom: 0.6rem;
 }
 
-.hero-title .wave {
-  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.hero-hello {
+  display: block;
+  margin-bottom: 0.3em;
+  font-size: 0.34em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--color-muted);
 }
 
-/* Subtitle */
 .hero-sub {
-  font-size: clamp(13px, 2vw, 16px);
+  max-width: 56ch;
+  margin-bottom: var(--space-xl);
+  font-size: clamp(16px, 2vw, 18px);
   color: var(--color-ink-2);
-  max-width: 540px;
-  margin: 0 auto 2.5rem;
-  font-style: italic;
 }
 
-/* CTA buttons */
+/* ---- Typing terminal ---- */
+.terminal {
+  max-width: 640px;
+  margin-bottom: var(--space-xl);
+  padding: 1.1rem 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--color-ink-2);
+  cursor: default;
+}
+
+/* Reserve the final height so typing never shifts the page (7 lines) */
+.terminal-body {
+  min-height: calc(7 * 1.8em);
+}
+
+.term-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.term-prompt {
+  color: var(--color-accent);
+}
+
+.term-text {
+  color: var(--color-ink);
+}
+
+.term-out {
+  color: var(--color-ink-2);
+}
+
+.term-ok {
+  color: var(--color-ok);
+}
+
+.term-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--color-ink-2);
+}
+
+
+/* ---- Buttons ---- */
 .hero-btns {
   display: flex;
-  gap: 1rem;
-  justify-content: center;
   flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn-primary,
+.btn-ghost {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
 }
 
 .btn-primary {
-  display: inline-block;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+  background: var(--gradient-btn);
   color: #fff;
-  border-radius: var(--radius-full);
-  padding: 0.75rem 2rem;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: var(--shadow-btn);
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
 }
 
 .btn-primary:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-btn-h);
+  filter: brightness(1.12);
+  transform: translateY(-1px);
 }
 
 .btn-ghost {
-  display: inline-block;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--color-accent);
-  border: 1px solid rgba(167, 139, 250, 0.30);
-  border-radius: var(--radius-full);
-  padding: 0.75rem 2rem;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 800;
-  transition: background var(--transition-normal), transform var(--transition-normal);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
 }
 
 .btn-ghost:hover {
-  background: rgba(167, 139, 250, 0.12);
-  transform: translateY(-3px);
+  border-color: var(--color-border-hover);
+  background: var(--color-surface-2);
 }
 
-/* Interest pills */
-.hero-pills {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 2.5rem;
+/* ---- Name: words slide up from a mask (see animations.css) ---- */
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
 }
 
-.pill {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-full);
-  padding: 6px 16px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--color-ink-2);
+.word {
+  display: inline-block;
 }
 
-/* Stat bubbles row */
-.stats-row {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-xl);
-  flex-wrap: wrap;
-  margin-top: var(--space-2xl);
-}
-
-.stat-bubble {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: var(--radius-lg);
-  padding: var(--space-md) 1.75rem;
-  text-align: center;
-  backdrop-filter: blur(10px);
-}
-
-.stat-num {
-  font-family: var(--font-display);
-  font-size: 30px;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-2));
+.word--accent {
+  color: var(--color-accent);          /* fallback if background-clip:text is unsupported */
+  background: var(--gradient);
+  background-size: 200% 100%;
   -webkit-background-clip: text;
+          background-clip: text;
   -webkit-text-fill-color: transparent;
-  background-clip: text;
-  line-height: 1.1;
 }
 
-.stat-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-top: 2px;
+/* ---- Button sheen on hover ---- */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.btn-primary:hover::after {
+  transform: translateX(120%);
+  transition: transform 0.8s ease;
+}
+
+/* ---- Scroll cue ---- */
+.scroll-cue {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(var(--color-border), transparent);
+  pointer-events: none;
+}
+
+.scroll-cue::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -1.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0;
+}
+
+@media (max-height: 720px), (max-width: 640px) {
+  .scroll-cue { display: none; }
 }
