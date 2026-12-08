@@ -3,6 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0e17" />
+
+  <!-- Apply saved / system theme before first paint (prevents a flash) -->
+  <script>
+    (function () {
+      var t = 'dark';
+      try {
+        t = localStorage.getItem('theme') ||
+            (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+
+      var m = 'full';
+      try {
+        var saved = localStorage.getItem('motion');
+        if (saved === 'full' || saved === 'reduced') m = saved;
+        else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) m = 'reduced';
+      } catch (e) {}
+      document.documentElement.setAttribute('data-motion', m);
+    })();
+  </script>
   <meta name="description" content="Joel Roy — CS graduate from UWindsor. Cybersecurity, SIEM &amp; IT systems, data engineering, and web dev." />
   <link rel="icon" type="image/svg+xml" href="assets/images/royster393_icon_falc.svg">
   
@@ -13,287 +34,166 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@300..700&display=swap" rel="stylesheet" />
 
-  <!-- Font Awesome Icons (added in new version) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-
   <!-- Reset and Core Styles -->
   <link rel="stylesheet" href="css/reset.css" />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/ambient.css" />
   <link rel="stylesheet" href="css/nav.css" />
   <link rel="stylesheet" href="css/hero.css" />
   <link rel="stylesheet" href="css/portfolio.css" />
-  <link rel="stylesheet" href="css/data.css" />
   <link rel="stylesheet" href="css/skills.css" />
   <link rel="stylesheet" href="css/blog.css" />
   <link rel="stylesheet" href="css/about.css" />
   <link rel="stylesheet" href="css/contact.css" />
   <link rel="stylesheet" href="css/footer.css" />
+  <link rel="stylesheet" href="css/palette.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/animations.css" />
 </head>
 <body>
 
-  <!-- Animated Background Blobs - decorative only -->
-  <div class="blob-bg" aria-hidden="true">
-    <div class="blob b1"></div>
-    <div class="blob b2"></div>
-    <div class="blob b3"></div>
-    <div class="blob b4"></div>
+  <!-- Ambient background: soft glow, faint grid, cursor flashlight -->
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div class="grid-bg"></div>
+    <div class="grid-hi"></div>
   </div>
 
+  <!-- Scroll progress -->
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
   <!-- NAVIGATION BAR -->
-  <nav id="navbar">
-    <a href="#" class="nav-logo">
-      <img src="assets/images/royster393_icon_logo.svg" alt="Logo" class="header-logo">
+  <nav id="navbar" aria-label="Main">
+    <a href="#" class="nav-logo" aria-label="Joel Roy, back to top">
+      <img src="assets/images/royster393_icon_logo.svg" alt="" class="header-logo">
       <span class="logo-text">Joel Roy</span>
     </a>
 
-    <ul class="nav-links">
-      <li><a href="#portfolio">Work ✦</a></li>
-      <li><a href="#data">Data ✦</a></li>
-      <li><a href="#skills">Skills ✦</a></li>
-      <li><a href="#blog">Blog ✦</a></li>
-      <li><a href="#about">About ✦</a></li>
-      <li><a href="#contact">Say hi ✦</a></li>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#portfolio">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#blog">Blog</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
     </ul>
 
-    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="nav-actions">
+      <button class="search-btn" id="paletteBtn" type="button" aria-label="Open command palette">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="search-label">Search</span>
+        <span class="kbd" id="kbdHint">Ctrl K</span>
+      </button>
+
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+
+      <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </nav>
 
   <main class="wrap">
 
     <!-- HERO SECTION -->
     <section class="hero" id="home">
-      <div class="hero-badge">
-        <span class="dot"></span> 2026 CS Grad · Open to roles
-      </div>
-      
-      <h1 class="hero-title">
-        Hey, I'm<br>
-        <span class="wave">Joel Roy</span>
-      </h1>
-      
-      <p class="hero-sub">
-        CS graduate from UWindsor · Cybersecurity, Data Science, Networking &amp; Web dev 
-      </p>
+      <div class="hero-inner">
+        <p class="hero-status rise" style="--d:.15s"><span class="dot"></span> 2026 CS Grad · Open to roles</p>
 
-      <div class="hero-btns">
-        <a href="#portfolio" class="btn-primary">View My Work →</a>
-        <a href="#blog" class="btn-ghost">Read My Blog</a>
+        <h1 class="hero-title" aria-label="Hey, I'm Joel Roy">
+          <span class="hero-hello rise" style="--d:.25s" aria-hidden="true">Hey, I'm</span>
+          <span class="mask" aria-hidden="true"><span class="word" style="--d:.35s">Joel</span></span>
+          <span class="mask" aria-hidden="true"><span class="word word--accent" style="--d:.47s">Roy</span></span>
+        </h1>
+
+        <p class="hero-sub rise" style="--d:.6s">
+          CS graduate from UWindsor · Cybersecurity, Data Science, Networking &amp; Web dev
+        </p>
+
+        <!-- Typing terminal (js/terminal.js types this out; the text below is the no-JS version) -->
+        <div class="terminal rise" style="--d:.75s" id="heroTerminal" title="Click to skip the typing">
+          <div class="terminal-body">
+            <div class="term-line" data-type="cmd"><span class="term-prompt">joel@royster393:~$</span> <span class="term-text" data-text="whoami">whoami</span></div>
+            <div class="term-line term-out" data-type="out">Joel Roy — CS graduate, University of Windsor</div>
+            <div class="term-line" data-type="cmd"><span class="term-prompt">joel@royster393:~$</span> <span class="term-text" data-text="cat focus.txt">cat focus.txt</span></div>
+            <div class="term-line term-out" data-type="out">cybersecurity · data engineering · IT systems · web dev</div>
+            <div class="term-line" data-type="cmd"><span class="term-prompt">joel@royster393:~$</span> <span class="term-text" data-text="ls interests/">ls interests/</span></div>
+            <div class="term-line term-out" data-type="out">linux/  sim-racing/  cooking/  rock-climbing/</div>
+            <div class="term-line" data-type="prompt"><span class="term-prompt">joel@royster393:~$</span> <span class="term-text" data-text=""></span></div>
+          </div>
+        </div>
+
+        <div class="hero-btns rise" style="--d:.95s">
+          <a href="#portfolio" class="btn-primary">View projects</a>
+          <a href="#blog" class="btn-ghost">Read the blog</a>
+        </div>
       </div>
 
-      <div class="hero-pills">
-        <span class="pill">🔐 Cybersecurity</span>
-        <span class="pill">🌐 Web Dev</span>
-        <span class="pill">🖥️ Home Lab</span>
-        <span class="pill">🐧 Linux</span>
-        <span class="pill">📷 Photography</span>
-        <span class="pill">📍 Windsor, ON</span>
-      </div>
+      <span class="scroll-cue" aria-hidden="true"></span>
     </section>
 
-    <!-- PORTFOLIO SECTION -->
+    <!-- TECH MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-inner">
+        <div class="marquee-track">
+          <span class="marquee-item">Python</span>
+          <span class="marquee-item">SQL Server</span>
+          <span class="marquee-item">Power BI</span>
+          <span class="marquee-item">DAX</span>
+          <span class="marquee-item">pandas</span>
+          <span class="marquee-item">Wazuh SIEM</span>
+          <span class="marquee-item">Proxmox VE</span>
+          <span class="marquee-item">Ansible</span>
+          <span class="marquee-item">Hyper-V</span>
+          <span class="marquee-item">Linux</span>
+          <span class="marquee-item">Bash</span>
+          <span class="marquee-item">PowerShell</span>
+          <span class="marquee-item">Java</span>
+          <span class="marquee-item">Git</span>
+        </div>
+        <div class="marquee-track">
+          <span class="marquee-item">Python</span>
+          <span class="marquee-item">SQL Server</span>
+          <span class="marquee-item">Power BI</span>
+          <span class="marquee-item">DAX</span>
+          <span class="marquee-item">pandas</span>
+          <span class="marquee-item">Wazuh SIEM</span>
+          <span class="marquee-item">Proxmox VE</span>
+          <span class="marquee-item">Ansible</span>
+          <span class="marquee-item">Hyper-V</span>
+          <span class="marquee-item">Linux</span>
+          <span class="marquee-item">Bash</span>
+          <span class="marquee-item">PowerShell</span>
+          <span class="marquee-item">Java</span>
+          <span class="marquee-item">Git</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECTS SECTION (portfolio + data, filterable) -->
     <section id="portfolio">
       <div class="section-inner">
-        <span class="section-label">~ my work ~</span>
+        <span class="section-label">01 / Projects</span>
         <h2 class="section-title">Things I've Built</h2>
-        <p class="section-sub">projects, security challenges, and creative work ✦</p>
+        <p class="section-sub">Data pipelines, security labs, and web builds. Filter by area to see what you care about.</p>
 
-        <!-- PicoCTF Achievement Highlight -->
-        <!-- <div class="ctf-banner">
-          <div class="ctf-badge">🏆</div>
-          <div class="ctf-text">
-            <strong>picoCTF 2026</strong> — Competed as part of the University of Windsor team,
-            scoring <strong>4,500+ points</strong> and ranking in the 
-            <strong>top 500 out of 9,000+ teams worldwide</strong>.
-            Focused on recon, vulnerability identification, and forensics.
-          </div>
-        </div> -->
-
-        <div class="cards-grid">
-          <article class="card web">
-            <span class="card-type">FULL-STACK</span>
-            <h3 class="card-title">Agile Java App</h3>
-            <p class="card-desc">Database-driven application built with Java (JDBC) and XAMPP/MySQL. Includes User/Admin role system, authentication, and automated data handling — built with Agile/Scrum methodology.</p>
-            <div class="card-tags">
-              <span class="card-tag">Java</span>
-              <span class="card-tag">MySQL</span>
-              <span class="card-tag">JDBC</span>
-              <span class="card-tag">Agile</span>
-              <span class="card-tag">Eclipse</span>
-            </div>
-            <a class="card-link" href="https://github.com/joelroy393/comp3220-project" target="_blank" rel="noopener">GitHub →</a>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-
-          <article class="card security">
-            <span class="card-type">SECURITY</span>
-            <h3 class="card-title">CTF Challenges</h3>
-            <p class="card-desc">Competitive security challenges such as recon, exploitation basics, forensics, and vulnerability analysis. Co-founder of the UWindsor Cybersecurity Club, running weekly challenges and leading the team in CTF competitions.</p>
-            <div class="card-tags">
-              <span class="card-tag">CTF</span>
-              <span class="card-tag">Forensics</span>
-              <span class="card-tag">Recon</span>
-              <span class="card-tag">Ethical Hacking</span>
-            </div>
-            <a class="card-link" href="https://learn.cylabacademy.org/teams/18323" target="_blank" rel="noopener">View Team →</a>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-
-          <article class="card web">
-            <span class="card-type">HOME LAB</span>
-            <h3 class="card-title">Attack &amp; Defend Home Lab</h3>
-            <p class="card-desc">Nested Hyper-V and Proxmox VE environment simulating a full corporate network on a single machine. Wazuh SIEM handles centralized logging and event correlation, with active response that updates firewall policies in real time when an intrusion is detected. I run simulated attacks to watch detection, alerting, and automated response work end to end.</p>
-            <div class="card-tags">
-              <span class="card-tag">Wazuh SIEM</span>
-              <span class="card-tag">Proxmox VE</span>
-              <span class="card-tag">Hyper-V</span>
-              <span class="card-tag">Linux</span>
-              <span class="card-tag">Bash</span>
-              <span class="card-tag">Firewalls</span>
-            </div>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-
-          <article class="card photo">
-            <span class="card-type">CREATIVE</span>
-            <h3 class="card-title">Video Editing &amp; Media</h3>
-            <p class="card-desc">Gameplay footage, travel vlogs, and creative edits. Experimenting with visual storytelling and cinematic editing techniques across different projects.</p>
-            <div class="card-tags">
-              <span class="card-tag">Video Editing</span>
-              <span class="card-tag">Sim Racing</span>
-              <span class="card-tag">Travel</span>
-            </div>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-
-          <article class="card security">
-            <span class="card-type">CYBERSECURITY</span>
-            <h3 class="card-title">Digital Forensics Workshop</h3>
-            <p class="card-desc">Hands-on labs at Sterling (Jan–Apr 2026) covering Digital Forensics, Ethical Hacking, and Network Defense. Analyzing real-world case studies and forensic tools.</p>
-            <div class="card-tags">
-              <span class="card-tag">Forensics</span>
-              <span class="card-tag">Network Defense</span>
-              <span class="card-tag">Sterling</span>
-            </div>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-
-          <article class="card web">
-            <span class="card-type">WEB</span>
-            <h3 class="card-title">This Website</h3>
-            <p class="card-desc">Personal blog and portfolio site — the one you're on. Built to replace the old website with something actually worth showing. Properly structured HTML, CSS, and JS, with a blog modal system.</p>
-            <div class="card-tags">
-              <span class="card-tag">HTML</span>
-              <span class="card-tag">CSS</span>
-              <span class="card-tag">JS</span>
-              <span class="card-tag">2026</span>
-            </div>
-            <a class="card-link" href="https://github.com/Royster393/my-website-v2" target="_blank" rel="noopener">GitHub →</a>
-            <a class="card-link" href="https://royster393.github.io/my-website/" target="_blank" rel="noopener" style="margin-left: 6px;">Old Website →</a>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- DATA PORTFOLIO SECTION -->
-    <section id="data">
-      <div class="section-inner">
-        <span class="section-label">~ data case studies ~</span>
-        <h2 class="section-title">Analytics & Engineering Case Studies</h2>
-        <p class="section-sub">Solving complex financial and technical problems through automated pipelines and predictive modeling ✦</p>
-        
-        <div class="data-series-badge">
-          <span class="dot" style="background: #fbbf24;"></span>
-          Active Case Study: Credit Risk & ML Pipeline
+        <!-- Filter tabs (shown by js/projects.js) -->
+        <div class="filter-bar" role="group" aria-label="Filter projects" hidden>
+          <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter-btn" type="button" data-filter="data" aria-pressed="false">Data</button>
+          <button class="filter-btn" type="button" data-filter="security" aria-pressed="false">Security</button>
+          <button class="filter-btn" type="button" data-filter="web" aria-pressed="false">Web</button>
+          <button class="filter-btn" type="button" data-filter="creative" aria-pressed="false">Creative</button>
         </div>
 
-        <div class="cards-grid">
-          <article class="card data">
-            <span class="card-type">POWER BI · ITERATION 1</span>
-            <h3 class="card-title">Personal Finance Dashboard</h3>
-            <p class="card-desc">First project in the data portfolio. Raw transaction data transformed through Power Query, modelled with a Star Schema, and surfaced as an interactive KPI dashboard with live cross-filtering, spend breakdowns, and time-series trends.</p>
-            <div class="card-tags">
-              <span class="card-tag">Power BI</span>
-              <span class="card-tag">DAX</span>
-              <span class="card-tag">Power Query</span>
-              <span class="card-tag">Star Schema</span>
-              <span class="card-tag">Excel</span>
-            </div>
-            <a class="card-link data-link" href="https://github.com/royster393/Personal-Finance-PowerBI" target="_blank" rel="noopener">GitHub →</a>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-
-          <article class="card data">
-            <span class="card-type">PYTHON + POWER BI · ITERATION 2</span>
-            <h3 class="card-title">Financial Health Analysis</h3>
-            <p class="card-desc">Used Python (pandas, numpy) to engineer 2,500+ synthetic transactions. Built a "Red Alert" budget variance system with DAX conditional formatting and resolved geographic mapping drift across Windsor, Toronto, and Detroit.</p>
-            <div class="card-tags">
-              <span class="card-tag">Python</span>
-              <span class="card-tag">pandas</span>
-              <span class="card-tag">numpy</span>
-              <span class="card-tag">Power BI</span>
-              <span class="card-tag">DAX</span>
-              <span class="card-tag">Star Schema</span>
-            </div>
-            <a class="card-link data-link" href="https://github.com/royster393/Financial-health-analysis" target="_blank" rel="noopener">GitHub →</a>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-
-          <article class="card data">
-            <span class="card-type">SQL SERVER + ETL · ITERATION 3</span>
-            <h3 class="card-title">End-to-End Data Pipeline</h3>
-            <p class="card-desc">Full data engineering pipeline — Python ETL injects data into SQL Server via SQLAlchemy and pyodbc, Power BI connects live through ODBC for real-time refresh. Features MoM trend analysis, burn rate tracking, and anomaly detection.</p>
-            <div class="card-tags">
-              <span class="card-tag">SQL Server</span>
-              <span class="card-tag">Python ETL</span>
-              <span class="card-tag">SQLAlchemy</span>
-              <span class="card-tag">pyodbc</span>
-              <span class="card-tag">Power BI</span>
-              <span class="card-tag">DAX</span>
-            </div>
-            <a class="card-link data-link" href="https://github.com/royster393/End-to-End-Financial-Intelligence-Pipeline" target="_blank" rel="noopener">GitHub →</a>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-
-          <article class="card data">
-            <span class="card-type">PYTHON · SQL · POWER BI · ITERATION 4</span>
-            <h3 class="card-title">Autonomous Financial Data Pipeline</h3>
-            <p class="card-desc">Developed a fully autonomous end-to-end pipeline that orchestrates data ingestion and transformation. Features automated ETL workflows, SQL Server integration, and a live Financial Intelligence dashboard with predictive insights.</p>
-            <div class="card-tags">
-              <span class="card-tag">Automation</span>
-              <span class="card-tag">Python ETL</span>
-              <span class="card-tag">SQL Server</span>
-              <span class="card-tag">Power BI</span>
-              <span class="card-tag">Orchestration</span>
-            </div>
-            <a class="card-link data-link" href="https://github.com/Royster393/Autonomous-Financial-Data-Engineering-Analytics-Pipeline" target="_blank" rel="noopener">GitHub →</a>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-
-          <article class="card data case-study">
-            <span class="card-type" style="color: #fbbf24; font-weight: 800;">CASE STUDY 01 · FINTECH</span>
-            <h3 class="card-title">Autonomous Credit Risk & Stress Testing Pipeline</h3>
-            <p class="card-desc">
-              <strong>The Challenge:</strong> Evaluating portfolio resilience against aggressive interest rate hikes. <br>
-              <strong>The Solution:</strong> Engineered a Python ETL engine that executes a 500bps macro-stress test on 32,000+ records. Data is dynamically modeled into a SQL Star Schema and injected into MS SQL Server to visualize Expected Loss (EL) and Capital at Risk via Power BI.
-            </p>
-            <div class="card-tags">
-              <span class="card-tag">Python (SQLAlchemy)</span>
-              <span class="card-tag">SQL Server</span>
-              <span class="card-tag">Macro-Stress Testing</span>
-              <span class="card-tag">Star Schema Modeling</span>
-              <span class="card-tag">Power BI</span>
-            </div>
-            <a class="card-link data-link" href="https://github.com/Royster393/Credit-Risk-Analytics-Pipeline" target="_blank" rel="noopener">Explore Case Study →</a>
-            <div class="card-arrow" aria-hidden="true">↗</div>
-          </article>
-
-          <article class="card data case-study">
-            <span class="card-type" style="color: #fbbf24; font-weight: 800;">CASE STUDY 01 · FINTECH (v2.0)</span>
+        <div class="cards-grid" id="cardsGrid">
+          <article class="card card--wide" data-category="data">
+            <span class="card-type">CASE STUDY 01 · FINTECH (v2.0)<span class="card-status">Active</span></span>
             <h3 class="card-title">Credit Risk & ML Stress Testing</h3>
             <p class="card-desc">
               <strong>The Evolution:</strong> Upgraded the autonomous ETL pipeline from static quantitative logic to Predictive Intelligence. <br>
@@ -307,10 +207,178 @@
               <span class="card-tag">SQL Server</span>
               <span class="card-tag">Power BI</span>
             </div>
-            <a class="card-link data-link" href="https://github.com/Royster393/Credit-Risk-ML-Powered-Stress-Testing-Pipeline" target="_blank" rel="noopener">Explore V2 ML Pipeline →</a>
-            <div class="card-arrow" aria-hidden="true">↗</div>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/Royster393/Credit-Risk-ML-Powered-Stress-Testing-Pipeline" target="_blank" rel="noopener">Explore V2 ML Pipeline →</a>
+            </div>
           </article>
 
+          <article class="card" data-category="data">
+            <span class="card-type">PYTHON · SQL · POWER BI · ITERATION 4</span>
+            <h3 class="card-title">Autonomous Financial Data Pipeline</h3>
+            <p class="card-desc">Developed a fully autonomous end-to-end pipeline that orchestrates data ingestion and transformation. Features automated ETL workflows, SQL Server integration, and a live Financial Intelligence dashboard with predictive insights.</p>
+            <div class="card-tags">
+              <span class="card-tag">Automation</span>
+              <span class="card-tag">Python ETL</span>
+              <span class="card-tag">SQL Server</span>
+              <span class="card-tag">Power BI</span>
+              <span class="card-tag">Orchestration</span>
+            </div>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/Royster393/Autonomous-Financial-Data-Engineering-Analytics-Pipeline" target="_blank" rel="noopener">GitHub →</a>
+            </div>
+          </article>
+
+          <article class="card card--wide" data-category="data">
+            <span class="card-type">CASE STUDY 01 · FINTECH</span>
+            <h3 class="card-title">Autonomous Credit Risk & Stress Testing Pipeline</h3>
+            <p class="card-desc">
+              <strong>The Challenge:</strong> Evaluating portfolio resilience against aggressive interest rate hikes. <br>
+              <strong>The Solution:</strong> Engineered a Python ETL engine that executes a 500bps macro-stress test on 32,000+ records. Data is dynamically modeled into a SQL Star Schema and injected into MS SQL Server to visualize Expected Loss (EL) and Capital at Risk via Power BI.
+            </p>
+            <div class="card-tags">
+              <span class="card-tag">Python (SQLAlchemy)</span>
+              <span class="card-tag">SQL Server</span>
+              <span class="card-tag">Macro-Stress Testing</span>
+              <span class="card-tag">Star Schema Modeling</span>
+              <span class="card-tag">Power BI</span>
+            </div>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/Royster393/Credit-Risk-Analytics-Pipeline" target="_blank" rel="noopener">Explore Case Study →</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="data">
+            <span class="card-type">SQL SERVER + ETL · ITERATION 3</span>
+            <h3 class="card-title">End-to-End Data Pipeline</h3>
+            <p class="card-desc">Full data engineering pipeline — Python ETL injects data into SQL Server via SQLAlchemy and pyodbc, Power BI connects live through ODBC for real-time refresh. Features MoM trend analysis, burn rate tracking, and anomaly detection.</p>
+            <div class="card-tags">
+              <span class="card-tag">SQL Server</span>
+              <span class="card-tag">Python ETL</span>
+              <span class="card-tag">SQLAlchemy</span>
+              <span class="card-tag">pyodbc</span>
+              <span class="card-tag">Power BI</span>
+              <span class="card-tag">DAX</span>
+            </div>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/royster393/End-to-End-Financial-Intelligence-Pipeline" target="_blank" rel="noopener">GitHub →</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="data">
+            <span class="card-type">PYTHON + POWER BI · ITERATION 2</span>
+            <h3 class="card-title">Financial Health Analysis</h3>
+            <p class="card-desc">Used Python (pandas, numpy) to engineer 2,500+ synthetic transactions. Built a "Red Alert" budget variance system with DAX conditional formatting and resolved geographic mapping drift across Windsor, Toronto, and Detroit.</p>
+            <div class="card-tags">
+              <span class="card-tag">Python</span>
+              <span class="card-tag">pandas</span>
+              <span class="card-tag">numpy</span>
+              <span class="card-tag">Power BI</span>
+              <span class="card-tag">DAX</span>
+              <span class="card-tag">Star Schema</span>
+            </div>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/royster393/Financial-health-analysis" target="_blank" rel="noopener">GitHub →</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="data">
+            <span class="card-type">POWER BI · ITERATION 1</span>
+            <h3 class="card-title">Personal Finance Dashboard</h3>
+            <p class="card-desc">First project in the data portfolio. Raw transaction data transformed through Power Query, modelled with a Star Schema, and surfaced as an interactive KPI dashboard with live cross-filtering, spend breakdowns, and time-series trends.</p>
+            <div class="card-tags">
+              <span class="card-tag">Power BI</span>
+              <span class="card-tag">DAX</span>
+              <span class="card-tag">Power Query</span>
+              <span class="card-tag">Star Schema</span>
+              <span class="card-tag">Excel</span>
+            </div>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/royster393/Personal-Finance-PowerBI" target="_blank" rel="noopener">GitHub →</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="security">
+            <span class="card-type">HOME LAB</span>
+            <h3 class="card-title">Attack &amp; Defend Home Lab</h3>
+            <p class="card-desc">Nested Hyper-V and Proxmox VE environment simulating a full corporate network on a single machine. Wazuh SIEM handles centralized logging and event correlation, with active response that updates firewall policies in real time when an intrusion is detected. I run simulated attacks to watch detection, alerting, and automated response work end to end.</p>
+            <div class="card-tags">
+              <span class="card-tag">Wazuh SIEM</span>
+              <span class="card-tag">Proxmox VE</span>
+              <span class="card-tag">Hyper-V</span>
+              <span class="card-tag">Linux</span>
+              <span class="card-tag">Bash</span>
+              <span class="card-tag">Firewalls</span>
+            </div>
+          </article>
+
+          <article class="card" data-category="security">
+            <span class="card-type">SECURITY</span>
+            <h3 class="card-title">CTF Challenges</h3>
+            <p class="card-desc">Competitive security challenges such as recon, exploitation basics, forensics, and vulnerability analysis. Co-founder of the UWindsor Cybersecurity Club, running weekly challenges and leading the team in CTF competitions.</p>
+            <div class="card-tags">
+              <span class="card-tag">CTF</span>
+              <span class="card-tag">Forensics</span>
+              <span class="card-tag">Recon</span>
+              <span class="card-tag">Ethical Hacking</span>
+            </div>
+            <div class="card-links">
+              <a class="card-link" href="https://play.picoctf.org/teams/18323" target="_blank" rel="noopener">View Team →</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="security">
+            <span class="card-type">CYBERSECURITY</span>
+            <h3 class="card-title">Digital Forensics Workshop</h3>
+            <p class="card-desc">Hands-on labs at Sterling (Jan–Apr 2026) covering Digital Forensics, Ethical Hacking, and Network Defense. Analyzing real-world case studies and forensic tools.</p>
+            <div class="card-tags">
+              <span class="card-tag">Forensics</span>
+              <span class="card-tag">Network Defense</span>
+              <span class="card-tag">Sterling</span>
+            </div>
+          </article>
+
+          <article class="card" data-category="web">
+            <span class="card-type">FULL-STACK</span>
+            <h3 class="card-title">Agile Java App</h3>
+            <p class="card-desc">Database-driven application built with Java (JDBC) and XAMPP/MySQL. Includes User/Admin role system, authentication, and automated data handling — built with Agile/Scrum methodology.</p>
+            <div class="card-tags">
+              <span class="card-tag">Java</span>
+              <span class="card-tag">MySQL</span>
+              <span class="card-tag">JDBC</span>
+              <span class="card-tag">Agile</span>
+              <span class="card-tag">Eclipse</span>
+            </div>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/joelroy393/comp3220-project" target="_blank" rel="noopener">GitHub →</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="web">
+            <span class="card-type">WEB</span>
+            <h3 class="card-title">This Website</h3>
+            <p class="card-desc">Personal blog and portfolio site — the one you're on. Built to replace the old website with something actually worth showing. Properly structured HTML, CSS, and JS, with a blog modal system.</p>
+            <div class="card-tags">
+              <span class="card-tag">HTML</span>
+              <span class="card-tag">CSS</span>
+              <span class="card-tag">JS</span>
+              <span class="card-tag">2026</span>
+            </div>
+            <div class="card-links">
+              <a class="card-link" href="https://github.com/Royster393/my-website-v2" target="_blank" rel="noopener">GitHub →</a>
+              <a class="card-link" href="https://royster393.github.io/my-website/" target="_blank" rel="noopener">Old Website →</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="creative">
+            <span class="card-type">CREATIVE</span>
+            <h3 class="card-title">Video Editing &amp; Media</h3>
+            <p class="card-desc">Gameplay footage, travel vlogs, and creative edits. Experimenting with visual storytelling and cinematic editing techniques across different projects.</p>
+            <div class="card-tags">
+              <span class="card-tag">Video Editing</span>
+              <span class="card-tag">Sim Racing</span>
+              <span class="card-tag">Travel</span>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -318,13 +386,12 @@
     <!-- SKILLS SECTION - Fully restored -->
     <section id="skills">
       <div class="section-inner">
-        <span class="section-label">~ what I work with ~</span>
+        <span class="section-label">02 / Skills</span>
         <h2 class="section-title">Technical Skills</h2>
-        <p class="section-sub">the tools, languages, and systems I actually use ✦</p>
+        <p class="section-sub">The tools, languages, and systems I actually use.</p>
 
         <div class="skills-grid">
           <div class="skill-card">
-            <div class="skill-card-icon">🔐</div>
             <div class="skill-card-title">Security</div>
             <div class="skill-card-items">
               <span class="skill-pill">CTFs</span>
@@ -338,7 +405,6 @@
           </div>
 
           <div class="skill-card">
-            <div class="skill-card-icon">🌐</div>
             <div class="skill-card-title">Networking</div>
             <div class="skill-card-items">
               <span class="skill-pill">Home Lab</span>
@@ -352,7 +418,6 @@
           </div>
 
           <div class="skill-card">
-            <div class="skill-card-icon">🛠️</div>
             <div class="skill-card-title">IT Support</div>
             <div class="skill-card-items">
               <span class="skill-pill">Hardware Troubleshooting</span>
@@ -363,8 +428,7 @@
             </div>
           </div>
 
-          <div class="skill-card skill-card--data">
-            <div class="skill-card-icon">⚙️</div>
+          <div class="skill-card">
             <div class="skill-card-title">Data Engineering</div>
             <div class="skill-card-items">
               <span class="skill-pill">Autonomous Pipelines</span>
@@ -375,11 +439,10 @@
             </div>
           </div>
 
-          <div class="skill-card skill-card--data">
-            <div class="skill-card-icon">📈</div>
+          <div class="skill-card">
             <div class="skill-card-title">Data Science & ML</div>
             <div class="skill-card-items">
-              <span class="skill-pill" style="border-color: #fbbf24; color: #fbbf24; font-weight: 700;">Case Study Analysis</span>
+              <span class="skill-pill">Case Study Analysis</span>
               <span class="skill-pill">Machine Learning</span>
               <span class="skill-pill">Scikit-Learn</span>
               <span class="skill-pill">Random Forest</span>
@@ -389,8 +452,7 @@
             </div>
           </div>
 
-          <div class="skill-card skill-card--data">
-            <div class="skill-card-icon">📊</div>
+          <div class="skill-card">
             <div class="skill-card-title">Analytics & BI</div>
             <div class="skill-card-items">
               <span class="skill-pill">Power BI</span>
@@ -402,7 +464,6 @@
           </div>
 
           <div class="skill-card">
-            <div class="skill-card-icon">⌨️</div>
             <div class="skill-card-title">Languages</div>
             <div class="skill-card-items">
               <span class="skill-pill">Python</span>
@@ -417,7 +478,6 @@
           </div>
 
           <div class="skill-card">
-            <div class="skill-card-icon">🗂️</div>
             <div class="skill-card-title">Administration</div>
             <div class="skill-card-items">
               <span class="skill-pill">Excel (Pivot Tables)</span>
@@ -429,7 +489,6 @@
           </div>
 
           <div class="skill-card">
-            <div class="skill-card-icon">🖥️</div>
             <div class="skill-card-title">Systems</div>
             <div class="skill-card-items">
               <span class="skill-pill">Linux</span>
@@ -444,7 +503,6 @@
           </div>
 
           <div class="skill-card">
-            <div class="skill-card-icon">🔧</div>
             <div class="skill-card-title">Tools & Web</div>
             <div class="skill-card-items">
               <span class="skill-pill">Git</span>
@@ -462,9 +520,9 @@
     <!-- BLOG SECTION - Fully restored -->
     <section id="blog">
       <div class="section-inner">
-        <span class="section-label">~ latest words ~</span>
+        <span class="section-label">03 / Writing</span>
         <h2 class="section-title">From the Blog</h2>
-        <p class="section-sub">thoughts on cybersecurity, tech, and life 🌙</p>
+        <p class="section-sub">Thoughts on cybersecurity, tech, and life.</p>
         
         <div class="blog-stack">
           <article class="blog-card" data-post="nobara">
@@ -557,63 +615,46 @@
     <!-- ABOUT SECTION -->
     <section id="about">
       <div class="section-inner">
-        <span class="section-label">~ a little about me ~</span>
-        <h2 class="section-title">Hi, I'm Joel 👋</h2>
-        
+        <span class="section-label">04 / About</span>
+        <h2 class="section-title">Hi, I'm Joel</h2>
+
         <div class="about-wrap">
           <div class="about-img-area">
-            <div class="about-photo-wrapper">
-              <img src="assets/images/Joel.png" alt="Joel Roy" class="about-photo">
+            <div class="photo-frame">
+              <span class="photo-ring" aria-hidden="true"></span>
+              <div class="about-photo-wrapper">
+              <img src="assets/images/Joel-640.jpg"
+                   srcset="assets/images/Joel-640.jpg 640w, assets/images/Joel-1280.jpg 1280w"
+                   sizes="280px" width="640" height="838"
+                   alt="Joel Roy" class="about-photo" loading="lazy" decoding="async">
+              </div>
             </div>
-            
-            <div class="about-facts">
-              <div class="about-fact"><span>🎓</span> UWindsor — CS + Applied IT Minor</div>
-              <div class="about-fact"><span>📍</span> Windsor, ON (originally from Kuwait)</div>
-              <div class="about-fact"><span>📧</span> Joelroy393@gmail.com</div>
-              <div class="about-fact"><span>🎯</span> Graduated June 2026</div>
-            </div>
+
+            <ul class="about-facts">
+              <li class="about-fact"><span class="fact-label">Education</span><span>UWindsor — CS + Applied IT Minor</span></li>
+              <li class="about-fact"><span class="fact-label">Location</span><span>Windsor, ON (originally from Kuwait)</span></li>
+              <li class="about-fact"><span class="fact-label">Email</span><a href="mailto:Joelroy393@gmail.com">Joelroy393@gmail.com</a></li>
+              <li class="about-fact"><span class="fact-label">Graduated</span><span>June 2026</span></li>
+            </ul>
           </div>
 
           <div class="about-text">
             <p class="about-body">I'm a Computer Science graduate from the University of Windsor (minor in Applied IT), originally from Kuwait. I'm passionate about IT infrastructure, cybersecurity, and industrial automation, and I love the crossover between security and the physical world (IoT, PLCs, home labs).</p>
-            
+
             <p class="about-body">Outside of code I'm into sim racing, cooking, video gaming, traveling, and video editing. I listen to a lot of Synthwave, Hip-Hop, and Pop — Eminem, Linkin Park, Kavinsky, Bruno Mars, Lil Baby. Big fan of Sci-Fi and Horror films too.</p>
 
-            <span class="section-label" style="margin-top: 1.5rem; display: inline-block;">~ hobbies ~</span>
-            
-            <!-- Steam with Font Awesome icon (new version) -->
-            <div class="about-fact steam-status">
-              <span><i class="fa-brands fa-steam"></i></span>
-              <a href="https://steamcommunity.com/id/joelroy393/" target="_blank" style="color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                <strong>Steam ID:</strong> Royster393
-                <span class="badge" style="background: var(--color-accent); color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">
-                  Est. 2020
-                </span>
-              </a>
-            </div>
-           
-            <!-- Favorite distro chip -->
-            <div class="about-fact steam-status" style="margin-top: 0.5rem;">
-              <span><i class="fa-brands fa-linux"></i></span>
-              <span style="display: inline-flex; align-items: center; gap: 8px;">
-                <strong>Favorite Distro:</strong> Nobara OS
-                <span class="badge" style="background: var(--color-accent-2); color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">
-                  Legion Pro 5i
-                </span>
-              </span>
-            </div>
-
+            <span class="about-subhead">Hobbies</span>
             <div class="hobbies-bubbles">
-              <span class="hobby-pill">🏎️ Sim Racing</span>
-              <span class="hobby-pill">🎮 Video Gaming</span>
-              <span class="hobby-pill">🍳 Cooking</span>
-              <span class="hobby-pill">✈️ Traveling</span>
-              <span class="hobby-pill">🎬 Video Editing</span>
-              <span class="hobby-pill">🎵 Music</span>
-              <span class="hobby-pill">🪨 Rock Climbing</span>
+              <span class="hobby-pill">Sim Racing</span>
+              <span class="hobby-pill">Video Gaming</span>
+              <span class="hobby-pill">Cooking</span>
+              <span class="hobby-pill">Traveling</span>
+              <span class="hobby-pill">Video Editing</span>
+              <span class="hobby-pill">Music</span>
+              <span class="hobby-pill">Rock Climbing</span>
             </div>
 
-            <span class="section-label" style="margin-top: 1.5rem; display: inline-block;">~ fav artists ~</span>
+            <span class="about-subhead">Favorite artists</span>
             <div class="skills-bubbles">
               <span class="skill-bubble">Eminem</span>
               <span class="skill-bubble">Kavinsky</span>
@@ -623,27 +664,13 @@
               <span class="skill-bubble">FOOL Music</span>
             </div>
 
-            <!-- YouTube Music chip -->
-            <div class="about-fact steam-status" style="margin-top: 1rem;">
-              <span><i class="fa-brands fa-youtube"></i></span>
-              <a href="https://music.youtube.com/@royster393" target="_blank" rel="noopener" style="color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                <strong>YouTube Music:</strong> @royster393
-                <span class="badge" style="background: var(--color-accent-2); color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">
-                  Listen
-                </span>
-              </a>
-            </div>
-
-            <!-- Spotify chip -->
-            <div class="about-fact steam-status" style="margin-top: 0.5rem;">
-              <span><i class="fa-brands fa-spotify"></i></span>
-              <a href="https://open.spotify.com/user/31zdgmokycpmlfchuwoelvaxeiwq" target="_blank" rel="noopener" style="color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                <strong>Spotify:</strong> My Profile
-                <span class="badge" style="background: var(--color-accent-2); color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">
-                  Follow
-                </span>
-              </a>
-            </div>
+            <span class="about-subhead">Elsewhere</span>
+            <ul class="about-links">
+              <li class="about-fact"><span class="fact-label">Steam</span><a href="https://steamcommunity.com/id/joelroy393/" target="_blank" rel="noopener" data-palette="Steam">Royster393</a><span class="badge">Est. 2020</span></li>
+              <li class="about-fact"><span class="fact-label">Favorite distro</span><span>Nobara OS</span><span class="badge">Legion Pro 5i</span></li>
+              <li class="about-fact"><span class="fact-label">YouTube Music</span><a href="https://music.youtube.com/@royster393" target="_blank" rel="noopener" data-palette="YouTube Music">@royster393</a></li>
+              <li class="about-fact"><span class="fact-label">Spotify</span><a href="https://open.spotify.com/user/31zdgmokycpmlfchuwoelvaxeiwq" target="_blank" rel="noopener" data-palette="Spotify">My profile</a></li>
+            </ul>
           </div>
         </div>
       </div>
@@ -652,27 +679,28 @@
     <!-- CONTACT SECTION -->
     <section id="contact">
       <div class="contact-wrap">
-        <span class="section-label">~ let's connect ~</span>
-        <h2 class="section-title">Say Hello ✨</h2>
-        <p class="section-sub">open to full-time roles, collabs, or just a chat ✦</p>
-        
+        <div class="contact-intro">
+          <span class="section-label">05 / Contact</span>
+          <h2 class="section-title">Say Hello</h2>
+          <p class="section-sub">Open to full-time roles, collabs, or just a chat.</p>
+
+          <div class="socials">
+            <a class="social-pill" href="mailto:Joelroy393@gmail.com">Email</a>
+            <a class="social-pill" href="https://github.com/royster393" target="_blank" rel="noopener" data-palette="GitHub">GitHub</a>
+            <a class="social-pill" href="https://www.linkedin.com/in/joelroy393/" target="_blank" rel="noopener" data-palette="LinkedIn">LinkedIn</a>
+            <a class="social-pill" href="https://www.instagram.com/joelroy_380" target="_blank" rel="noopener" data-palette="Instagram">Instagram</a>
+          </div>
+        </div>
+
         <form class="contact-form" id="contactForm" novalidate>
           <div class="field-group">
-            <input class="c-input" type="text" name="name" placeholder="Your name ✦" required />
-            <input class="c-input" type="email" name="email" placeholder="Your email ✦" required />
+            <input class="c-input" type="text" name="name" placeholder="Your name" aria-label="Your name" required />
+            <input class="c-input" type="email" name="email" placeholder="Your email" aria-label="Your email" required />
           </div>
-          <input class="c-input" type="text" name="subject" placeholder="Subject ✦" />
-          <textarea class="c-input" name="message" placeholder="Your message... ✦" required></textarea>
-          <button type="submit" class="submit-btn">Send it over ✨</button>
+          <input class="c-input" type="text" name="subject" placeholder="Subject" aria-label="Subject" />
+          <textarea class="c-input" name="message" placeholder="Your message" aria-label="Your message" required></textarea>
+          <button type="submit" class="submit-btn">Send message</button>
         </form>
-
-        <!-- Social links with Font Awesome icons (new version) -->
-        <div class="socials">
-          <a class="social-pill" href="mailto:Joelroy393@gmail.com"><i class="fa-solid fa-envelope"></i> Email</a>
-          <a class="social-pill" href="https://github.com/royster393" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a>
-          <a class="social-pill" href="https://www.linkedin.com/in/joelroy393/" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin-in"></i> LinkedIn</a>
-          <a class="social-pill" href="https://www.instagram.com/joelroy_380" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> Instagram</a>
-        </div>
       </div>
     </section>
 
@@ -680,27 +708,56 @@
 
   <!-- FOOTER -->
   <footer>
-    <div class="terminal-footer">
-      <span class="user">joel@royster393</span>:<span class="dir">~</span>$ ./check_status --location "Windsor, ON"
-      <br>
-      <span class="status">[STATUS: SECURE]</span> — Connection Established
+    <div class="footer-inner">
+      <div class="terminal-footer">
+        <span class="user">joel@royster393</span>:<span class="dir">~</span>$ ./check_status --location "Windsor, ON"
+        <br>
+        <span class="status">[STATUS: SECURE]</span> — Connection Established
+      </div>
+
+      <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="true">animations: on</button>
     </div>
   </footer>
 
   <!-- Blog Modal -->
   <div id="blogModal" class="modal-overlay" aria-hidden="true">
-    <div class="modal-content">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-label="Blog post">
       <button class="modal-close" aria-label="Close">×</button>
       <div id="modalBody" class="modal-body-content"></div>
     </div>
   </div>
 
+  <!-- Command palette (Ctrl/⌘ + K) -->
+  <div class="palette-overlay" id="palette" hidden>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="paletteInput" class="palette-input" type="text" placeholder="Search sections, projects, posts, links"
+               autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true"
+               aria-controls="paletteList" aria-autocomplete="list" aria-label="Search">
+        <span class="kbd">Esc</span>
+      </div>
+      <div class="palette-list" id="paletteList" role="listbox" aria-label="Results"></div>
+      <div class="palette-foot">
+        <span><span class="kbd">↑</span><span class="kbd">↓</span> navigate</span>
+        <span><span class="kbd">↵</span> select</span>
+        <span><span class="kbd">Esc</span> close</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
   <!-- JavaScript Files - loaded at the bottom for performance -->
-  <script src="js/blobs.js"></script>
+  <script src="js/theme.js"></script>
   <script src="js/nav.js"></script>
   <script src="js/animations.js"></script>
   <script src="js/contact.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/effects.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/palette.js"></script>
 
 </body>
 </html>

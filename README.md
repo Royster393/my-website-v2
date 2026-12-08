@@ -1,71 +1,80 @@
 # Joel Roy — Personal Website
 
+Plain HTML, CSS and JavaScript. No build step, no dependencies.
+
 ## File Structure
 
 ```
-joelroy-site/
+my-website-v2/
 ├── index.html              ← Main page (only HTML file needed)
 ├── README.md
+├── CNAME                   ← Custom domain for GitHub Pages
 │
 ├── css/
-│   ├── reset.css           ← Meyer-style reset
-│   ├── variables.css       ← All design tokens (colours, spacing, fonts)
-│   ├── base.css            ← Body, blobs, shared utilities
-│   ├── nav.css             ← Sticky navbar
-│   ├── hero.css            ← Hero / landing section
-│   ├── portfolio.css       ← Project cards grid
-│   ├── skills.css          ← Technical skills section
-│   ├── blog.css            ← Blog post list
-│   ├── about.css           ← About / bio section
-│   ├── contact.css         ← Contact form & social links
+│   ├── reset.css           ← Reset, [hidden] rule, reduced-motion safety
+│   ├── variables.css       ← Design tokens: dark + light themes, fonts, spacing
+│   ├── base.css            ← Body, sections, shared utilities
+│   ├── ambient.css         ← Background glow + grid, scroll bar, card glow, marquee
+│   ├── nav.css             ← Sticky navbar, search button, theme toggle
+│   ├── hero.css            ← Hero + typing terminal
+│   ├── portfolio.css       ← Project filter tabs + cards
+│   ├── skills.css          ← Skills list
+│   ├── blog.css            ← Blog list + reading modal
+│   ├── about.css           ← About / bio
+│   ├── contact.css         ← Contact form & links
 │   ├── footer.css          ← Footer
-│   └── responsive.css      ← Mobile & tablet breakpoints
+│   ├── palette.css         ← Ctrl/⌘+K command palette + toast
+│   ├── responsive.css      ← Tablet & mobile layout
+│   └── animations.css      ← ALL motion (keyframes + entrances + scroll reveals)
 │
 ├── js/
-│   ├── blobs.js            ← Mouse parallax on background blobs
-│   ├── nav.js              ← Hamburger menu + active link highlight
-│   ├── animations.js       ← Scroll-triggered reveal animations
+│   ├── theme.js            ← Light/dark toggle (saved in localStorage)
+│   ├── nav.js              ← Mobile menu, active link, nav border on scroll
+│   ├── animations.js       ← Calm scroll-reveal
 │   ├── contact.js          ← Form validation & submission
-│   └── main.js             ← App init, smooth scroll, copyright year
+│   ├── terminal.js         ← Typing terminal in the hero
+│   ├── projects.js         ← Project filter tabs
+│   ├── effects.js          ← Scroll bar, cursor grid/glow, magnetic buttons
+│   ├── main.js             ← Blog posts + modal, smooth scroll
+│   └── palette.js          ← Command palette
 │
 └── assets/
-    ├── images/
-    │   └── (add joel.jpg here for the about section photo)
-    └── fonts/
-        └── (add any local fonts here if needed)
+    ├── images/             ← Logos and photos (Joel-640/1280.jpg are the web-sized portraits)
+    └── videos/             ← pc-build.mp4 (used in the Royster blog post)
 ```
+
+## Features
+
+- **Light / dark theme** — button in the nav. Follows the visitor's system setting until they pick one; the choice is remembered.
+- **Command palette** — `Ctrl + K` (`⌘ K` on Mac), or `/`. Jump to a section, filter projects, open a blog post, follow a link, copy the email, or toggle the theme. It builds its list from the page itself.
+- **Project filters** — All / Data / Security / Web / Creative. Each card in `index.html` has a `data-category` attribute; add `card--wide` to feature a card across two columns.
+- **Alive, but minimal** — soft drifting glow and a faint grid behind everything; the grid lights up around your cursor; cards glow along their border following the mouse; the name slides in word by word with a highlight sweeping across "Roy"; a scrolling tech marquee; skills pop in one by one; the photo frame morphs softly; a thin progress bar tracks scrolling.
+- **Animations toggle** — footer button (or palette → "Turn animations on / off"). By default it follows the system "reduce motion" setting, and the visitor's choice is remembered. Everything autonomous is gated by `html[data-motion="full"]` in `css/animations.css`; hover effects stay either way.
+- **Circular theme switch** — the light/dark change ripples out from the toggle button (browsers with View Transitions; others get a fade).
+- **Typing terminal** — hero intro. Edit the lines in `index.html` (`#heroTerminal`), keep the `data-text` attribute equal to the command text. Click it to skip. Hidden automatically for "reduce motion".
+
+## Common Edits
+
+**Add a project:** copy an existing `<article class="card" data-category="…">` in the `#cardsGrid`, change the text, and set `data-category` to `data`, `security`, `web` or `creative`. The filter tabs and their counts update by themselves.
+
+**Add a blog post:**
+1. Add an `<article class="blog-card" data-post="your-id">` at the top of `.blog-stack` in `index.html`
+2. Add a matching `'your-id': { title, html }` entry to `blogData` in `js/main.js`
+
+**Add a link to the command palette:** give any `<a>` a `data-palette="Label"` attribute.
+
+**Dial the motion up or down:** all keyframes and timings are in `css/animations.css` (orb speed `drift1-3`, marquee `44s`, entrance delays are the `--d` values in the hero markup). Background glow strength is `--orb-opacity` in `css/variables.css`.
+
+**Change colours:** everything lives in `css/variables.css` — `[data-theme="dark"]` and `[data-theme="light"]` blocks. The palette is teal → blue → indigo: `--color-accent` is the solid teal (links, labels), `--gradient` is the brand gradient (name, progress bar, underlines), `--gradient-btn` is for filled buttons, and `--orb-1/2/3` colour the background glow. The logo and favicon SVGs use the same three colours.
 
 ## How to Deploy
 
-### Option 1 — Upload directly to joelroy393.com
-1. Upload the entire `joelroy-site/` folder contents to your hosting root
-   (so `index.html` lives at the root, not inside a subfolder)
-2. Done — visit joelroy393.com
+GitHub Pages (this repo): push to `main`; Settings → Pages → Deploy from branch. The `CNAME` file keeps the custom domain.
 
-### Option 2 — GitHub Pages (free)
-1. Push this folder to a GitHub repo named `yourusername.github.io`
-2. Go to Settings → Pages → Deploy from main branch
-3. Your site will be live at `yourusername.github.io`
-
-## Customisation Checklist
-
-- [ ] Replace "your photo here ✦" blob in About section:
-      In `index.html`, uncomment the `<img>` tag and add `assets/images/joel.jpg`
-- [ ] Update blog post titles/dates/excerpts with real posts
-- [ ] Hook up the contact form (see `js/contact.js` for Formspree instructions)
-- [ ] Update project cards with real descriptions and links
-- [ ] Update stat numbers in the Hero section if they change
+Any other host: upload the folder contents so `index.html` is at the root.
 
 ## Contact Form Setup (Formspree — free tier)
 1. Go to https://formspree.io and create a free account
 2. Create a new form, copy the endpoint URL
 3. Open `js/contact.js`, paste your URL into `FORMSPREE_URL`
 4. Uncomment the fetch block under "Option A"
-
-## Colours (edit in css/variables.css)
-| Variable           | Value     | Used for            |
-|--------------------|-----------|---------------------|
-| --color-accent     | #a78bfa   | Purple — primary    |
-| --color-accent-2   | #f472b6   | Pink — secondary    |
-| --color-accent-3   | #34d399   | Green — security    |
-| --color-bg         | #0d0b14   | Page background     |
