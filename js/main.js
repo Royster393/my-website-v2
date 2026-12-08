@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="modal-media">
           <div class="terminal-box" style="background: #1a1b26; color: #a9b1d6; padding: 1rem; border-radius: 12px; font-family: 'Courier New', monospace; border: 1px solid #414868; box-shadow: inset 0 0 10px rgba(0,0,0,0.5);">
             <div style="color: #73daca;"># Instance expired; updating TARGET_IP in scripts...</div>
-            <div style="color: #bb9af7;">$ export TARGET_IP=10.10.x.x</div>
+            <div style="color: #7aa2f7;">$ export TARGET_IP=10.10.x.x</div>
             <div style="color: #73daca;">$ python3 ssti_payload.py --target $TARGET_IP</div>
             <div style="color: #e0af68;">[+] Shell stabilized via netcat. Access granted.</div>
           </div>
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <img src="assets/images/build-photo.jpg" alt="Project Royster Internals" style="width: 100%; height: auto; display: block; object-fit: cover;">
           </div>
 
-          <div class="build-video-wrapper" style="border: 1px solid var(--color-accent); border-radius: 16px; overflow: hidden; background: #000; margin-bottom: 1.5rem; box-shadow: 0 0 20px rgba(167, 139, 250, 0.15); line-height: 0;">
+          <div class="build-video-wrapper" style="border: 1px solid var(--color-accent); border-radius: 16px; overflow: hidden; background: #000; margin-bottom: 1.5rem; box-shadow: 0 0 20px rgba(45, 212, 191, 0.15); line-height: 0;">
             <video 
               autoplay 
               muted 
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div class="modal-media">
           <div class="terminal-box" style="background: #1a1b26; color: #a9b1d6; padding: 1rem; border-radius: 12px; font-family: 'Courier New', monospace; border: 1px solid #414868;">
-            <div style="color: #bb9af7;">royster393@Ubuntu:~$ uptime</div>
+            <div style="color: #7aa2f7;">royster393@Ubuntu:~$ uptime</div>
             <div style="color: #73daca;">15:24:02 up 42 days, 23:11, 1 user, load average: 0.08, 0.03, 0.01</div>
           </div>
         </div>
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="terminal-box" style="background: #1a1b26; color: #a9b1d6; padding: 1rem; border-radius: 12px; font-family: 'Courier New', monospace; border: 1px solid #414868;">
             <div style="color: #565f89;">PS C:\\Users\\royster393> # Fixing Emulator Pathing</div>
             <div style="color: #73daca;">PS C:\\Users\\royster393> mklink /J ".\\ROMs" "D:\\External\\Games"</div>
-            <div style="color: #bb9af7;">Junction created for .\\ROMs <<===>> D:\\External\\Games</div>
+            <div style="color: #7aa2f7;">Junction created for .\\ROMs <<===>> D:\\External\\Games</div>
             <div style="color: #e0af68;">[WARN] System: Moving to Windsor...</div>
             <div style="color: #73daca;">[SUCCESS] Status: Ready for new horizons.</div>
           </div>
@@ -203,58 +203,78 @@ document.addEventListener('DOMContentLoaded', () => {
   const modal = document.getElementById('blogModal');
   const modalBody = document.getElementById('modalBody');
   const closeBtn = document.querySelector('.modal-close');
+  let lastFocus = null;
+
+  function openPost(card) {
+    const id = card.getAttribute('data-post');
+    if (!blogData[id]) return;
+
+    modalBody.innerHTML = `<h2>${blogData[id].title}</h2>${blogData[id].html}`;
+    modal.querySelector('.modal-content').scrollTop = 0;
+
+    lastFocus = document.activeElement;
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden'; // Lock background scroll
+    closeBtn?.focus();
+  }
+
+  function closeModal() {
+    if (!modal.classList.contains('active')) return;
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';       // Unlock scroll
+    lastFocus?.focus?.();
+  }
 
   if (modal && modalBody) {
     document.querySelectorAll('.blog-card').forEach(card => {
-      card.addEventListener('click', () => {
-        const id = card.getAttribute('data-post');
-        if (blogData[id]) {
-          modalBody.innerHTML = `<h2>${blogData[id].title}</h2>${blogData[id].html}`;
-          modal.classList.add('active');
-          document.body.style.overflow = 'hidden'; // Lock background scroll
+      // Make each post reachable and openable with the keyboard
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('role', 'button');
+
+      card.addEventListener('click', () => openPost(card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPost(card);
         }
       });
     });
 
-    closeBtn?.addEventListener('click', () => {
-      modal.classList.remove('active');
-      document.body.style.overflow = 'auto'; // Unlock scroll
-    });
+    closeBtn?.addEventListener('click', closeModal);
 
     // Close on background click
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        modal.classList.remove('active');
-        document.body.style.overflow = 'auto';
-      }
+      if (e.target === modal) closeModal();
+    });
+
+    // Close with Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
     });
   }
 
-  // 3. Smooth scroll for anchor links
+  // 3. Smooth scroll for anchor links (respects "reduce motion")
+  const scrollBehavior = () => document.documentElement.getAttribute('data-motion') === 'reduced' ? 'auto' : 'smooth';
+
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', (e) => {
-      const target = document.querySelector(anchor.getAttribute('href'));
+      const href = anchor.getAttribute('href');
+
+      // Logo link ("#") scrolls back to the top
+      if (href === '#') {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: scrollBehavior() });
+        return;
+      }
+
+      const target = document.querySelector(href);
       if (!target) return;
       e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     });
   });
 
-  // 4. Hero CTA buttons
-  const workBtn = document.querySelector('.btn-primary');
-  const blogBtn = document.querySelector('.btn-ghost');
-
-  workBtn?.addEventListener('click', () => {
-    document.querySelector('#portfolio')?.scrollIntoView({ behavior: 'smooth' });
-  });
-
-  blogBtn?.addEventListener('click', () => {
-    document.querySelector('#blog')?.scrollIntoView({ behavior: 'smooth' });
-  });
-
-  // 5. Footer Update
-  const yearEl = document.getElementById('year');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  console.log('%c Joel Roy · joelroy393.com ', 'background:#a78bfa;color:#0d0b14;font-family:monospace;font-size:14px;padding:4px 8px;border-radius:4px;');
+  console.log('%c Joel Roy · royster.ca ', 'background:#2dd4bf;color:#0a0e17;font-family:monospace;font-size:14px;padding:4px 8px;border-radius:4px;');
 });
